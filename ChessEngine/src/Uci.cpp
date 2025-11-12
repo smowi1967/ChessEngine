@@ -54,7 +54,7 @@ void Uci::handle_line(const std::string& line)
     else if (line == "eval")
     {
         int s = _pos.evaluate_material();
-        std::cout << "info string eval (material) " << s << std::endl;
+        std::cout << "info string eval (material) " << s << "\n";
     }
     else
     {
@@ -65,18 +65,18 @@ void Uci::handle_line(const std::string& line)
 void Uci::cmd_uci()
 {
     // identify
-    std::cout << "id name ChessEngine 0.1" << std::endl;
-    std::cout << "id author Sven Erik Moss Wilhelmsen & GPT-5 Thinking" << std::endl;
+    std::cout << "id name ChessEngine 0.1" << "\n";
+    std::cout << "id author Sven Erik Moss Wilhelmsen & GPT-5 Thinking" << "\n";
 
     // optional options we support later
     //std::cout << "option name Hash type spin default 16 min 1 max 1024" << std::endl;
 
-    std::cout << "uciok" << std::endl;
+    std::cout << "uciok" << "\n";
 }
 
 void Uci::cmd_isready()
 {
-    std::cout << "readyok" << std::endl;
+    std::cout << "readyok" << "\n";
 }
 
 void Uci::cmd_ucinewgame()
@@ -99,12 +99,11 @@ void Uci::cmd_position(const std::string& line)
     {
         // read the rest of the line as fen parts
         std::string fenPart;
-        std::string fenString;
         // we need 6 fields; simplest is to read 6 tokens and join with space
         std::string f[6];
         for (int i = 0; i < 6 && (iss >> f[i]); ++i) { }
 
-        fenString = f[0];
+        std::string fenString = f[0];
         for (int i = 1; i < 6; ++i)
         {
             if (!f[i].empty())
@@ -142,28 +141,32 @@ void Uci::cmd_go(const std::string& line)
 
     Color stm = _pos.side_to_move();
     std::string bestMove = moves[0];
-    int bestScore = (stm == WHITE) ? -999999 : 999999;
+    int depth = 2; // try 3 now, alpha-beta should handle it better
 
-    int depth = 2; // or 1 to start
-
-    for (const auto &m : moves)
+    if (stm == WHITE)
     {
-        Position child = _pos.make_copy_and_move(m);
-        int score = search(child, depth - 1);
-
-        if (stm == WHITE)
+        int bestScore = -999999;
+        for (const auto &m : moves)
         {
-            if (score > bestScore)
+            Position child = _pos.make_copy_and_move(m);
+            int s = search_ab(child, depth - 1, -999999, 999999);
+            if (s > bestScore)
             {
-                bestScore = score;
+                bestScore = s;
                 bestMove = m;
             }
         }
-        else
+    }
+    else
+    {
+        int bestScore = 999999;
+        for (const auto &m : moves)
         {
-            if (score < bestScore)
+            Position child = _pos.make_copy_and_move(m);
+            int s = search_ab(child, depth - 1, -999999, 999999);
+            if (s < bestScore)
             {
-                bestScore = score;
+                bestScore = s;
                 bestMove = m;
             }
         }

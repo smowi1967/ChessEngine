@@ -451,12 +451,7 @@ void Position::generate_legal_moves(std::vector<std::string>& out) const
         // after the move, it's opp's turn, but we need to check
         // whether the mover's king is now attacked by opp
         int kingSq = after.find_king(mover);
-        if (kingSq == -1)
-        {
-            continue; // malformed, skip
-        }
-
-        if (!after.is_square_attacked(kingSq, opp))
+        if (kingSq == -1 || !after.is_square_attacked(kingSq, opp))
         {
             out.push_back(m);
         }
